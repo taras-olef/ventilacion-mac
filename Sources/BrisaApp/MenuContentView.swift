@@ -349,7 +349,7 @@ struct BatterySection: View {
         HStack(spacing: 10) {
             Image(systemName: battery.isCharging ? "battery.100.bolt" : "battery.75")
             VStack(alignment: .leading, spacing: 2) {
-                Text("Batería: \(battery.conditionDescription)").font(.callout)
+                Text(battery.condition == nil ? "Batería" : "Batería: \(battery.conditionDescription)").font(.callout)
                 Text(details).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()

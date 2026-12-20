@@ -55,6 +55,12 @@ public enum SensorClassifier {
         }
     }
 
+    /// "PMU tcal" / "PMU2 tcal" are calibration references: they report a constant
+    /// (51.8 °C on M6), not a temperature, and would mask the real hottest sensor.
+    public static func isCalibration(hidName name: String) -> Bool {
+        name.lowercased().hasSuffix("tcal")
+    }
+
     public static func group(hidName name: String) -> SensorGroup {
         let n = name.lowercased()
         if n.contains("gpu") { return .gpu }

@@ -67,6 +67,8 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(SensorClassifier.group(hidName: "NAND CH0 temp"), .storage)
         XCTAssertEqual(SensorClassifier.group(hidName: "gas gauge battery"), .battery)
         XCTAssertEqual(SensorClassifier.group(hidName: "PMU tdie1"), .soc)
+        XCTAssertTrue(SensorClassifier.isCalibration(hidName: "PMU2 tcal"))
+        XCTAssertFalse(SensorClassifier.isCalibration(hidName: "PMU tdie1"))
         XCTAssertEqual(SensorClassifier.displayName(hidName: "pACC MTR Temp Sensor3"), "CPU P-core 3")
     }
 }

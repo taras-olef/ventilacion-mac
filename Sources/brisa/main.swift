@@ -139,7 +139,8 @@ func printBattery(_ battery: BatteryInfo?) {
     }
     if let t = b.temperatureC { parts.append(deg(t)) }
     parts.append(b.isCharging ? "charging" : (b.externalPower ? "on AC" : "on battery"))
-    print("Battery: " + parts.joined(separator: " · ") + " — condition: \(b.conditionDescription)")
+    print("Battery: " + parts.joined(separator: " · ") + ""
+          + (b.condition == nil ? "" : " — condition: \(b.conditionDescription)"))
 }
 
 func printStatus(_ status: DaemonStatus) {

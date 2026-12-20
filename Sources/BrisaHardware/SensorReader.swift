@@ -45,7 +45,7 @@ public final class SensorReader: @unchecked Sendable {
         if includeHID {
             var seen = Set<String>()
             for (name, value) in HIDTemperatures.read() where SensorReading.isPlausible(value) {
-                guard seen.insert(name).inserted else { continue }
+                guard !SensorClassifier.isCalibration(hidName: name), seen.insert(name).inserted else { continue }
                 readings.append(SensorReading(id: "hid:\(name)",
                                               name: SensorClassifier.displayName(hidName: name),
                                               group: SensorClassifier.group(hidName: name),

@@ -14,7 +14,9 @@ public enum BatteryReader {
         guard IORegistryEntryCreateCFProperties(service, &unmanaged, kCFAllocatorDefault, 0) == kIOReturnSuccess,
               let dict = unmanaged?.takeRetainedValue() as? [String: Any] else { return nil }
 
-        func int(_ key: String) -> Int? { (dict[key] as? NSNumber)?.intValue }
+        // macOS 27 moved the raw capacities into the nested "BatteryData" dictionary.
+        let nested = dict["BatteryData"] as? [String: Any] ?? [:]
+        func int(_ key: String) -> Int? { ((dict[key] ?? nested[key]) as? NSNumber)?.intValue }
         func bool(_ key: String) -> Bool { (dict[key] as? NSNumber)?.boolValue ?? false }
 
         guard bool("BatteryInstalled") || int("CycleCount") != nil else { return nil }
