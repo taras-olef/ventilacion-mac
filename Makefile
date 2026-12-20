@@ -10,14 +10,17 @@ app:
 	./scripts/build-app.sh
 
 # Builds and installs brisad (launchd) + the brisa CLI.
-install: build
+install:
+	swift build -c release --product brisad
+	swift build -c release --product brisa
 	sudo ./scripts/install-helper.sh .build/release
 
 uninstall:
 	sudo ./scripts/uninstall-helper.sh
 
 # Run the daemon in the foreground (Ctrl+C returns the fans to macOS).
-run-daemon: build
+run-daemon:
+	swift build -c release --product brisad
 	sudo .build/release/brisad
 
 clean:
