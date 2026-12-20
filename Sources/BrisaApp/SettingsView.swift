@@ -358,7 +358,7 @@ struct GeneralSettings: View {
                     Text("Temperatura crítica: \(Int(critical)) °C")
                 }
                 .disabled(!emergencyEnabled)
-                Text("Al cerrar Brisa, apagar el Mac, dormirlo o si el helper falla, los ventiladores vuelven siempre al control de macOS.")
+                Text("Al pasar a modo Sistema, detener el helper o dormir el Mac, los ventiladores vuelven a macOS. Cerrar la app no cambia el modo: lo mantiene el helper.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Muestreo") {
@@ -449,7 +449,7 @@ struct AboutView: View {
             Text("Control de ventiladores y monitor térmico open source para Macs con Apple Silicon. Licencia MIT.")
             Text("Escrito desde cero. Agradecimientos a los proyectos open source que documentaron cómo funciona el SMC en Apple Silicon: Stats (exelban), macfanctl (2dubu), CurveFan, agoodkind/macos-smc-fan y MenuMeters. Ver CREDITS.md.")
                 .font(.callout).foregroundStyle(.secondary)
-            Text("Aviso: modificar los ventiladores es responsabilidad tuya. Brisa limita las velocidades al rango que reporta el propio hardware y devuelve el control a macOS ante cualquier problema.")
+            Text("Aviso: modificar los ventiladores es responsabilidad tuya. Brisa limita las velocidades al rango que reporta el propio hardware y devuelve el control a macOS al detenerse o antes de dormir.")
                 .font(.caption).foregroundStyle(.secondary)
             Spacer()
         }

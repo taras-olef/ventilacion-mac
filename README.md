@@ -1,8 +1,8 @@
 # Brisa 🌬️
 
 **Brisa** es un controlador de ventiladores y monitor térmico **open source (MIT)** para Macs con Apple Silicon.
-Es una alternativa libre a las utilidades de pago: curvas de temperatura, reglas de Auto Boost, alertas,
-diagnósticos y estado de la batería, desde la barra de menús o desde la terminal.
+Incluye curvas de temperatura, reglas de Auto Boost, alertas, diagnósticos y estado de la batería,
+desde la barra de menús o desde la terminal.
 
 > *English summary:* Brisa is a free, MIT-licensed fan control & thermal monitoring tool for Apple Silicon Macs
 > (menu bar app + CLI + root daemon). Custom fan curves, auto-boost rules, emergency max, fan-failure detection,
@@ -12,7 +12,7 @@ diagnósticos y estado de la batería, desde la barra de menús o desde la termi
 
 | | |
 |---|---|
-| 🌡️ **Todos los sensores** | CPU (P/E cores), GPU, SoC, memoria, SSD, batería, flujo de aire, carcasa… Se descubren solos (SMC + HID), así que también funcionan en chips nuevos. |
+| 🌡️ **Todos los sensores** | CPU (P/E cores), GPU, SoC, memoria, SSD, batería, flujo de aire, carcasa… Se descubren solos (SMC + HID), sin una tabla por modelo de chip. |
 | 🌀 **Modos de ventilador** | Sistema (macOS), Máximo, Manual (% o RPM) y **Curva** temperatura → velocidad. |
 | 📈 **Curvas editables** | Presets *Silencioso / Equilibrado / Rendimiento* y las tuyas, con gráfica en vivo, histéresis y rampas suaves para que no suban y bajen sin parar. |
 | ⚡ **Auto Boost** | Reglas tipo «si la CPU llega a 88 °C, ventiladores al 100 % hasta que baje a 78 °C». Funcionan en cualquier modo, también en *Sistema*. |
@@ -22,8 +22,8 @@ diagnósticos y estado de la batería, desde la barra de menús o desde la termi
 | 🔋 **Batería** | Salud (% de la capacidad de diseño), ciclos, temperatura y estado. |
 | 🧾 **Registro CSV** | `brisa log` guarda temperaturas y RPM para analizarlas. |
 | 🖥️ **Panel** | Ventana «Abrir panel» con todo a la vista: temperaturas, gráficas de los últimos 10 min, ventiladores, control y todos los sensores. |
-| 🪶 **Ligero** | Lee los sensores cada 2 s con llamadas directas al SMC. No usa `powermetrics` ni procesos externos, así que apenas consume CPU ni batería. |
-| 🛟 **Seguro por diseño** | Las velocidades se limitan al rango que da el propio hardware. Si cierras la app, el Mac duerme o el helper falla, el control vuelve siempre a macOS. |
+| 🪶 **Sin procesos externos** | Lee los sensores cada 2 s con llamadas directas al SMC; no lanza `powermetrics` ni otros programas. |
+| 🛟 **Vuelta a macOS** | Las velocidades se limitan al rango que da el propio hardware. Al pasar a modo Sistema, detener el helper o dormir el Mac, el control vuelve a macOS; si el helper se cae, launchd lo reinicia y lo devuelve al arrancar. Cerrar la app no cambia nada: el helper mantiene el modo elegido. |
 
 ## Instalación
 
@@ -110,7 +110,7 @@ También desde Ajustes → Helper → Desinstalar.
 ## Aviso
 
 Cambiar la velocidad de los ventiladores es responsabilidad tuya. Brisa no deja bajar de la velocidad mínima
-que reporta el hardware, tiene un modo de emergencia y devuelve el control a macOS ante cualquier error,
+que reporta el hardware, tiene un modo de emergencia y devuelve el control a macOS al detenerse o antes de dormir,
 pero se ofrece **sin garantía** (ver `LICENSE`).
 Brisa no está afiliada a Apple ni a ningún otro fabricante de software.
 
