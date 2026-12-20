@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>es</string>
     <key>CFBundleExecutable</key>
-    <string>Brisa</string>
+    <string>BrisaApp</string>
     <key>CFBundleIdentifier</key>
     <string>io.brisa.app</string>
     <key>CFBundleInfoDictionaryVersion</key>

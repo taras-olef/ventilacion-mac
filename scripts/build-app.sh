@@ -18,12 +18,17 @@ APP="build/Brisa.app"
 rm -rf build
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-cp "$BIN/BrisaApp" "$APP/Contents/MacOS/Brisa"
+# Not "Brisa": on case-insensitive volumes (the macOS default) it would collide with the `brisa` CLI.
+cp "$BIN/BrisaApp" "$APP/Contents/MacOS/BrisaApp"
 cp "$BIN/brisad" "$APP/Contents/MacOS/brisad"
 cp "$BIN/brisa" "$APP/Contents/MacOS/brisa"
 cp scripts/install-helper.sh scripts/uninstall-helper.sh "$APP/Contents/Resources/"
 chmod +x "$APP/Contents/Resources/"*.sh
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" packaging/Info.plist > "$APP/Contents/Info.plist"
+
+# The bundle must hold the three binaries, and the main one must be the app.
+[[ "$(ls "$APP/Contents/MacOS" | wc -l)" -eq 3 ]] && otool -L "$APP/Contents/MacOS/BrisaApp" | grep SwiftUI >/dev/null \
+  || { echo "Incomplete app bundle: $(ls "$APP/Contents/MacOS" | tr '\n' ' ')" >&2; exit 1; }
 
 # Ad-hoc signature (free; no Apple Developer account needed).
 codesign --force --sign - "$APP/Contents/MacOS/brisad"
