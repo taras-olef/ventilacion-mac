@@ -11,7 +11,7 @@ struct BrisaApp: App {
         MenuBarExtra {
             MenuContentView(model: model)
         } label: {
-            MenuBarLabel(model: model)
+            MenuBarLabel(state: model.menuBar)
         }
         .menuBarExtraStyle(.window)
 
@@ -37,13 +37,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 struct MenuBarLabel: View {
-    @ObservedObject var model: AppModel
+    @ObservedObject var state: MenuBarState
     @AppStorage("menuBarItem") private var menuBarItem = "cpu"
 
     var body: some View {
         HStack(spacing: 3) {
-            Image(systemName: model.status?.emergency == true ? "flame.fill" : (menuBarItem == "fan" ? "wind" : "thermometer.medium"))
-            Text(model.menuBarTitle)
+            Image(systemName: state.values.emergency ? "flame.fill" : (menuBarItem == "fan" ? "wind" : "thermometer.medium"))
+            Text(state.title(for: menuBarItem))
                 .monospacedDigit()
         }
     }

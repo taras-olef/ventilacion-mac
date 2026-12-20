@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import AppKit
 import BrisaKit
 import BrisaHardware
 
@@ -48,6 +49,36 @@ final class HardwareBridge: @unchecked Sendable {
     }
 }
 
+/// The few values the menu bar icon shows. Kept apart from `AppModel` so that a refresh
+/// with no window open redraws the icon only, and only when its text changes.
+final class MenuBarState: ObservableObject {
+    struct Values: Equatable {
+        var cpu: String?
+        var gpu: String?
+        var rpm: String?
+        var emergency = false
+    }
+
+    @Published private(set) var values = Values()
+
+    func update(_ status: DaemonStatus) {
+        let new = Values(cpu: status.hottestCPU.map { String(format: "%.0f°", $0.celsius) },
+                         gpu: status.hottestGPU.map { String(format: "%.0f°", $0.celsius) },
+                         rpm: status.fans.first.map { String(format: "%.0f", $0.actualRPM) },
+                         emergency: status.emergency)
+        if new != values { values = new }
+    }
+
+    func title(for item: String) -> String {
+        switch item {
+        case "gpu": return values.gpu ?? "—"
+        case "fan": return values.rpm.map { "\($0) rpm" } ?? "—"
+        case "both": return values.rpm.map { "\(values.cpu ?? "—") · \($0)" } ?? values.cpu ?? "—"
+        default: return values.cpu ?? "—"
+        }
+    }
+}
+
 final class AppModel: ObservableObject {
     @Published var status: DaemonStatus?
     @Published var config: BrisaConfig = .default
@@ -61,28 +92,36 @@ final class AppModel: ObservableObject {
     private var timer: Timer?
     private var configLoaded = false
 
+    let menuBar = MenuBarState()
+    /// Collected while no window is visible; published when one appears.
+    private var latestStatus: DaemonStatus?
+    private var samples: [HistoryPoint] = []
+    private var occlusionObserver: NSObjectProtocol?
+
     init() {
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.refresh() }
         // Let macOS coalesce wake-ups with other timers: lower energy impact.
         timer?.tolerance = 0.5
         notifier.requestAuthorization()
+        occlusionObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didChangeOcclusionStateNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            guard let self, let window = notification.object as? NSWindow, Self.showsContent(window) else { return }
+            self.publishLatest()
+            self.refresh()
+        }
     }
 
-    // MARK: Menu bar label
+    /// True for the popover, panel and settings windows while on screen (not the status item itself).
+    private static func showsContent(_ window: NSWindow) -> Bool {
+        window.isVisible && window.occlusionState.contains(.visible)
+            && window.className != "NSStatusBarWindow"
+    }
 
-    var menuBarTitle: String {
-        guard let status else { return "—" }
-        let item = UserDefaults.standard.string(forKey: "menuBarItem") ?? "cpu"
-        let rpm = status.fans.first.map { String(format: "%.0f", $0.actualRPM) }
-        switch item {
-        case "gpu": return status.hottestGPU.map { String(format: "%.0f°", $0.celsius) } ?? "—"
-        case "fan": return rpm.map { "\($0) rpm" } ?? "—"
-        case "both":
-            let t = status.hottestCPU.map { String(format: "%.0f°", $0.celsius) } ?? "—"
-            return rpm.map { "\(t) · \($0)" } ?? t
-        default: return status.hottestCPU.map { String(format: "%.0f°", $0.celsius) } ?? "—"
-        }
+    private func publishLatest() {
+        if let latestStatus { status = latestStatus }
+        history = samples
     }
 
     // MARK: Refresh
@@ -90,19 +129,21 @@ final class AppModel: ObservableObject {
     func refresh() {
         bridge.fetch(wantConfig: !configLoaded) { [weak self] result in
             guard let self else { return }
-            self.status = result.status
-            self.connected = result.connected
+            self.latestStatus = result.status
+            self.menuBar.update(result.status)
+            if self.connected != result.connected { self.connected = result.connected }
             if let config = result.config {
                 self.config = config
                 self.configLoaded = true
             }
             if !result.connected { self.configLoaded = false }
-            self.history.append(HistoryPoint(date: result.status.timestamp,
+            self.samples.append(HistoryPoint(date: result.status.timestamp,
                                               cpu: result.status.hottestCPU?.celsius,
                                               gpu: result.status.hottestGPU?.celsius,
                                               fanRPM: result.status.fans.map(\.actualRPM).max()))
             let cutoff = Date().addingTimeInterval(-600)
-            self.history.removeAll { $0.date < cutoff }
+            self.samples.removeAll { $0.date < cutoff }
+            if NSApp.windows.contains(where: Self.showsContent) { self.publishLatest() }
             self.notifier.evaluate(result.status)
         }
     }
@@ -144,7 +185,11 @@ final class AppModel: ObservableObject {
             case .success(let response):
                 self.lastError = nil
                 if let config = response.config { self.config = config }
-                if let status = response.status { self.status = status }
+                if let status = response.status {
+                    self.latestStatus = status
+                    self.status = status
+                    self.menuBar.update(status)
+                }
             case .failure(let error):
                 self.lastError = "\(error)"
             }
