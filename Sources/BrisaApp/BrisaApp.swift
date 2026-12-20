@@ -1,0 +1,44 @@
+import SwiftUI
+import AppKit
+import BrisaKit
+
+@main
+struct BrisaApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @StateObject private var model = AppModel()
+
+    var body: some Scene {
+        MenuBarExtra {
+            MenuContentView(model: model)
+        } label: {
+            MenuBarLabel(model: model)
+        }
+        .menuBarExtraStyle(.window)
+
+        Window("Ajustes de Brisa", id: "settings") {
+            SettingsView(model: model)
+                .frame(minWidth: 680, minHeight: 520)
+        }
+        .windowResizability(.contentMinSize)
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Menu bar only: no Dock icon even when run outside a bundle.
+        NSApp.setActivationPolicy(.accessory)
+    }
+}
+
+struct MenuBarLabel: View {
+    @ObservedObject var model: AppModel
+    @AppStorage("menuBarItem") private var menuBarItem = "cpu"
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: model.status?.emergency == true ? "flame.fill" : (menuBarItem == "fan" ? "wind" : "thermometer.medium"))
+            Text(model.menuBarTitle)
+                .monospacedDigit()
+        }
+    }
+}

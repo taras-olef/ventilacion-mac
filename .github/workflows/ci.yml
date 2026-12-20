@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Toolchain
+        run: swift --version && sw_vers
+      - name: Build (debug)
+        run: swift build
+      - name: Unit tests
+        run: swift test
+      - name: Package app
+        run: ./scripts/build-app.sh
+      - name: Smoke test (read-only, runner has no fans)
+        run: |
+          build/Brisa.app/Contents/MacOS/brisa version
+          build/Brisa.app/Contents/MacOS/brisa status || true
+          build/Brisa.app/Contents/MacOS/brisa debug fans || true
+          build/Brisa.app/Contents/MacOS/brisad --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Brisa-app
+          path: build/Brisa-*.zip
