@@ -99,6 +99,7 @@ Detalles del SMC en [`docs/HARDWARE.md`](docs/HARDWARE.md).
 
 - macOS 13 Ventura o posterior.
 - **Probado en MacBook Pro M6** (`Mac18,1`, macOS 27.3): sensores, todos los modos, Auto Boost y emergencia.
+  Pendiente: dormir y despertar el Mac con un modo distinto de *Sistema*.
 - Apple Silicon M1 a M5 según la investigación pública. En chips posteriores al M6, Brisa detecta las claves en tiempo de ejecución; prueba con `sudo brisa probe` y, si algo falla, abre un issue con la salida de `brisa debug fans`.
 - Intel: lectura completa; control básico mediante `F<n>Md` / `FS! `.
 - Macs sin ventilador (MacBook Air): monitorización y batería.

@@ -69,6 +69,8 @@ Salida de `brisa debug fans` con el ventilador parado:
 - El desbloqueo es directo, como en el M5: escribir `1` en `F0md` y el objetivo en `F0Tg`.
 - Desde parado, el ventilador tarda unos 3–4 s en arrancar y unos 8 s en llegar a 5.750 RPM.
 - En modo automático macOS lo deja a 0 RPM. En manual, Brisa no baja de `F0Mn` (2.000 RPM).
+- Reposo: el daemon recibe los avisos de dormir y despertar (probado en modo Sistema). Falta probar que suelta
+  y recupera el ventilador cuando lo tiene en manual.
 - En macOS 27, `AppleSmartBattery` guarda las capacidades (`DesignCapacity`, `AppleRawMaxCapacity`…)
   dentro de `BatteryData` y ya no publica `Temperature`; la temperatura sale de las claves `TB*` del SMC.
 
