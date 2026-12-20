@@ -21,6 +21,8 @@ diagnósticos y estado de la batería, desde la barra de menús o desde la termi
 | 🩺 **Diagnóstico** | Ventiladores que no giran, sensores, salud y ciclos de batería, presión térmica (throttling) y causas de apagados inesperados. |
 | 🔋 **Batería** | Salud (% de la capacidad de diseño), ciclos, temperatura y estado. |
 | 🧾 **Registro CSV** | `brisa log` guarda temperaturas y RPM para analizarlas. |
+| 🖥️ **Panel** | Ventana «Abrir panel» con todo a la vista: temperaturas, gráficas de los últimos 10 min, ventiladores, control y todos los sensores. |
+| 🪶 **Ligero** | Lee los sensores cada 2 s con llamadas directas al SMC. No usa `powermetrics` ni procesos externos, así que apenas consume CPU ni batería. |
 | 🛟 **Seguro por diseño** | Las velocidades se limitan al rango que da el propio hardware. Si cierras la app, el Mac duerme o el helper falla, el control vuelve siempre a macOS. |
 
 ## Instalación

@@ -8,6 +8,7 @@ struct HistoryPoint: Identifiable {
     let date: Date
     let cpu: Double?
     let gpu: Double?
+    var fanRPM: Double? = nil
 }
 
 /// Does all blocking work (socket calls, SMC reads) off the main thread.
@@ -63,6 +64,8 @@ final class AppModel: ObservableObject {
     init() {
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.refresh() }
+        // Let macOS coalesce wake-ups with other timers: lower energy impact.
+        timer?.tolerance = 0.5
         notifier.requestAuthorization()
     }
 
@@ -96,7 +99,8 @@ final class AppModel: ObservableObject {
             if !result.connected { self.configLoaded = false }
             self.history.append(HistoryPoint(date: result.status.timestamp,
                                               cpu: result.status.hottestCPU?.celsius,
-                                              gpu: result.status.hottestGPU?.celsius))
+                                              gpu: result.status.hottestGPU?.celsius,
+                                              fanRPM: result.status.fans.map(\.actualRPM).max()))
             let cutoff = Date().addingTimeInterval(-600)
             self.history.removeAll { $0.date < cutoff }
             self.notifier.evaluate(result.status)

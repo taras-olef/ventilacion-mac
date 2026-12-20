@@ -15,6 +15,12 @@ struct BrisaApp: App {
         }
         .menuBarExtraStyle(.window)
 
+        Window("Panel de ventiladores", id: "panel") {
+            PanelView(model: model)
+                .frame(minWidth: 880, minHeight: 620)
+        }
+        .defaultSize(width: 980, height: 700)
+
         Window("Ajustes de Brisa", id: "settings") {
             SettingsView(model: model)
                 .frame(minWidth: 680, minHeight: 520)

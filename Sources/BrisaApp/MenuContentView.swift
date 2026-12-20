@@ -50,6 +50,11 @@ struct MenuContentView: View {
             Divider()
 
             HStack {
+                Button("Abrir panel") {
+                    openWindow(id: "panel")
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+                .buttonStyle(.borderedProminent)
                 Button("Ajustes…", action: openSettings)
                 Spacer()
                 Button("Salir") { NSApp.terminate(nil) }
