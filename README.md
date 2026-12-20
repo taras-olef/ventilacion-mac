@@ -39,7 +39,7 @@ diagnósticos y estado de la batería, desde la barra de menús o desde la termi
 ### Opción B: desde el código (necesita Xcode o las Command Line Tools)
 
 ```bash
-git clone <este repo> brisa && cd brisa
+git clone https://github.com/taras-olef/ventilacion-mac.git && cd ventilacion-mac
 ./scripts/build-app.sh                         # crea build/Brisa.app
 sudo ./scripts/install-helper.sh build/Brisa.app/Contents/MacOS
 open build/Brisa.app
