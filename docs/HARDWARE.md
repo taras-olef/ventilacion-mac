@@ -50,7 +50,29 @@ En Apple Silicon `flt ` es little-endian.
 - **HID**: sensores con nombre (`PMU tdie*`, `pACC/eACC MTR Temp Sensor*`, `NAND CH0 temp`,
   `gas gauge battery`…) mediante la API privada `IOHIDEventSystemClient`.
 
-## Mac nuevo (M6…): cómo ayudar
+- Los sensores HID `PMU tcal` y `PMU2 tcal` son referencias de calibración: en el M6 marcan siempre
+  51,8 °C. Brisa los descarta.
+
+## MacBook Pro M6 (`Mac18,1`, macOS 27.3)
+
+Salida de `brisa debug fans` con el ventilador parado:
+
+| Clave | Tipo | Valor |
+|---|---|---|
+| `FNum` | `ui8 ` | 1 |
+| `F0Ac` / `F0Tg` | `flt ` | 0 / 0 |
+| `F0Mn` / `F0Mx` | `flt ` | 2000 / 8250 |
+| `F0md` | `ui8 ` | 0 |
+| `F0St` | `ui8 ` | 3 |
+| `F0Md`, `Ftst`, `FS! ` | — | no existen |
+
+- El desbloqueo es directo, como en el M5: escribir `1` en `F0md` y el objetivo en `F0Tg`.
+- Desde parado, el ventilador tarda unos 3–4 s en arrancar y unos 8 s en llegar a 5.750 RPM.
+- En modo automático macOS lo deja a 0 RPM. En manual, Brisa no baja de `F0Mn` (2.000 RPM).
+- En macOS 27, `AppleSmartBattery` guarda las capacidades (`DesignCapacity`, `AppleRawMaxCapacity`…)
+  dentro de `BatteryData` y ya no publica `Temperature`; la temperatura sale de las claves `TB*` del SMC.
+
+## Mac nuevo: cómo ayudar
 
 ```bash
 brisa debug fans          # claves de ventilador en bruto

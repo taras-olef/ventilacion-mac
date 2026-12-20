@@ -36,7 +36,10 @@ desde la barra de menús o desde la terminal.
    ```
 3. Abre Brisa → **Ajustes… → Helper → Instalar helper** (te pedirá la contraseña de administrador una vez).
 
-### Opción B: desde el código (necesita Xcode o las Command Line Tools)
+### Opción B: desde el código
+
+La app necesita Xcode: con el SDK de macOS 27, las Command Line Tools no traen los macros de SwiftUI.
+Para la CLI y el daemon bastan las Command Line Tools.
 
 ```bash
 git clone https://github.com/taras-olef/ventilacion-mac.git && cd ventilacion-mac
@@ -95,7 +98,8 @@ Detalles del SMC en [`docs/HARDWARE.md`](docs/HARDWARE.md).
 ## Compatibilidad
 
 - macOS 13 Ventura o posterior.
-- Apple Silicon M1 a M5 según la investigación pública. Para M6 y posteriores, Brisa detecta las claves en tiempo de ejecución; prueba con `sudo brisa probe` y, si algo falla, abre un issue con la salida de `brisa debug fans`.
+- **Probado en MacBook Pro M6** (`Mac18,1`, macOS 27.3): sensores, todos los modos, Auto Boost y emergencia.
+- Apple Silicon M1 a M5 según la investigación pública. En chips posteriores al M6, Brisa detecta las claves en tiempo de ejecución; prueba con `sudo brisa probe` y, si algo falla, abre un issue con la salida de `brisa debug fans`.
 - Intel: lectura completa; control básico mediante `F<n>Md` / `FS! `.
 - Macs sin ventilador (MacBook Air): monitorización y batería.
 
